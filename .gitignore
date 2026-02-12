@@ -1,0 +1,47 @@
+nul
+NUL
+**/nul
+**/NUL
+# Python
+__pycache__/
+*.py[cod]
+*.pyos
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+.env.local
+.env.production
+
+# LMS session & credentials (NEVER commit these)
+*.sqlite3
+backend/.lms_storage_state.json
+backend/attendance_runs.sqlite3
+cookies.json
+storage_state*.json
+
+# Debug artifacts (screenshots, logs)
+debug_artifacts/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Misc
+*.log

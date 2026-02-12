@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LMS Automation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --surface2: #f1f5f9;
+      --line: #e2e8f0;
+      --txt: #1e293b;
+      --muted: #64748b;
+      --accent: #3b82f6;
+      --accent-light: #eff6ff;
+      --accent-hover: #2563eb;
+      --ok: #22c55e;
+      --ok-bg: #f0fdf4;
+      --warn: #f59e0b;
+      --warn-bg: #fffbeb;
+      --bad: #ef4444;
+      --bad-bg: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0 }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 20px; display: grid; gap: 20px }
+
+    /* ---- Cards ---- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
+    }
+    .card-header h2 {
+      font-size: 1rem; font-weight: 600; color: var(--txt); margin: 0;
+    }
+    .card-header p {
+      font-size: .8rem; color: var(--muted); margin: 0; width: 100%;
+    }
+
+    /* ---- Header bar ---- */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 14px 20px;
+      box-shadow: var(--shadow);
+    }
+    .topbar h1 { font-size: 1.05rem; font-weight: 700; color: var(--txt) }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: .78rem; font-weight: 500;
+      padding: 4px 10px; border-radius: 20px;
+      background: var(--surface2); color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0 }
+    .badge.ok .dot { background: var(--ok) }
+    .badge.warn .dot { background: var(--warn) }
+    .badge.bad .dot { background: var(--bad) }
+
+    /* ---- Getting started ---- */
+    .guide-card {
+      background: var(--accent-light); border: 1px solid #bfdbfe;
+      border-radius: var(--radius); padding: 20px;
+    }
+    .guide-card h3 { font-size: .92rem; font-weight: 600; color: var(--accent); margin-bottom: 10px }
+    .guide-card ol { padding-left: 20px; font-size: .84rem; color: var(--muted); line-height: 1.8 }
+    .guide-card ol li strong { color: var(--txt) }
+    .guide-card .dismiss {
+      font-size: .78rem; color: var(--muted); cursor: pointer;
+      margin-top: 10px; display: inline-block;
+    }
+    .guide-card .dismiss:hover { color: var(--accent) }
+
+    /* ---- Forms ---- */
+    .field { display: grid; gap: 4px }
+    .field label { font-size: .75rem; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .3px }
+    .field .desc { font-size: .72rem; color: var(--muted); line-height: 1.4 }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--line);
+      background: var(--surface); color: var(--txt);
+      border-radius: 8px; min-height: 38px; padding: 8px 12px;
+      outline: none; font-family: inherit; font-size: .88rem;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+    textarea { min-height: 80px; resize: vertical; font-family: 'IBM Plex Mono', Consolas, monospace; font-size: .82rem }
+    .grid2 { display: grid; gap: 14px; grid-template-columns: 1fr 1fr }
+    .grid3 { display: grid; gap: 14px; grid-template-columns: 1fr 1fr 1fr }
+    .full { grid-column: 1 / -1 }
+
+    /* Checkboxes */
+    .checks { display: flex; gap: 14px; flex-wrap: wrap }
+    .checks label {
+      display: flex; align-items: center; gap: 6px;
+      text-transform: none; color: var(--txt); font-size: .84rem; font-weight: 400; cursor: pointer;
+    }
+    .checks input[type="checkbox"] { width: 16px; min-height: 16px; accent-color: var(--accent) }
+
+    /* ---- Buttons ---- */
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px }
+    button {
+      border: none; border-radius: 8px; padding: 8px 16px; font-weight: 600;
+      cursor: pointer; font-size: .84rem; font-family: inherit;
+      transition: background .15s, transform .1s, box-shadow .15s;
+    }
+    button:active { transform: scale(.98) }
+    button:disabled { opacity: .5; cursor: not-allowed; transform: none }
+    .primary { background: var(--accent); color: #fff }
+    .primary:hover { background: var(--accent-hover) }
+    .secondary { background: var(--surface2); color: var(--txt); border: 1px solid var(--line) }
+    .secondary:hover { border-color: var(--accent); color: var(--accent) }
+    .danger { background: var(--bad-bg); color: var(--bad); border: 1px solid #fecaca }
+    .danger:hover { background: #fee2e2 }
+    .sm { padding: 5px 10px; font-size: .78rem }
+
+    /* ---- Details / Summary (progressive disclosure) ---- */
+    details { border: 1px solid var(--line); border-radius: 10px; margin-top: 14px }
+    details[open] { background: var(--surface2) }
+    summary {
+      padding: 12px 16px; cursor: pointer; font-size: .84rem; font-weight: 600;
+      color: var(--muted); list-style: none; user-select: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    summary::-webkit-details-marker { display: none }
+    summary::before { content: '\25B6'; font-size: .65rem; transition: transform .2s }
+    details[open] > summary::before { transform: rotate(90deg) }
+    summary:hover { color: var(--txt) }
+    .details-body { padding: 4px 16px 16px }
+
+    /* ---- Status text ---- */
+    .ok-text { color: var(--ok) } .warn-text { color: var(--warn) } .bad-text { color: var(--bad) } .muted-text { color: var(--muted) }
+
+    /* ---- Tables ---- */
+    .table-wrap { overflow-x: auto; margin-top: 12px }
+    table { width: 100%; border-collapse: collapse; font-size: .82rem }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top }
+    th { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .4px; font-weight: 600 }
+    tr:last-child td { border-bottom: none }
+
+    /* ---- Result log ---- */
+    .log {
+      font-family: 'IBM Plex Mono', Consolas, monospace; font-size: .78rem;
+      background: var(--surface2); border: 1px solid var(--line);
+      border-radius: 10px; padding: 14px; white-space: pre-wrap;
+      overflow-wrap: anywhere; max-height: 260px; overflow: auto;
+      color: var(--txt);
+    }
+
+    /* ---- Course profile cards ---- */
+    .course-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-bottom: 16px }
+    .course-card {
+      border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+      background: var(--surface); cursor: pointer;
+      transition: border-color .15s, box-shadow .15s;
+      position: relative;
+    }
+    .course-card:hover { border-color: var(--accent); box-shadow: var(--shadow-md) }
+    .course-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(59,130,246,.2) }
+    .course-card h4 { font-size: .88rem; font-weight: 600; margin-bottom: 4px; color: var(--txt) }
+    .course-card .course-url { font-size: .72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+    .course-card .course-actions {
+      position: absolute; top: 10px; right: 10px;
+      display: flex; gap: 4px; opacity: 0; transition: opacity .15s;
+    }
+    .course-card:hover .course-actions { opacity: 1 }
+    .course-card .course-actions button { padding: 3px 8px; font-size: .72rem }
+    .add-course-card {
+      border: 2px dashed var(--line); border-radius: 10px; padding: 14px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--muted); font-size: .84rem; font-weight: 500;
+      min-height: 80px; transition: border-color .15s, color .15s;
+    }
+    .add-course-card:hover { border-color: var(--accent); color: var(--accent) }
+
+    /* ---- Calendar ---- */
+    .cal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap }
+    .cal-header .cal-title { font-size: .88rem; font-weight: 600; color: var(--txt) }
+    .cal-nav { display: flex; gap: 6px }
+    .cal-nav button { padding: 5px 10px; font-size: .78rem }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: 52px repeat(7, 1fr);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+      font-size: .78rem;
+    }
+    .cal-corner { background: var(--surface2); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 6px }
+    .cal-day-header {
+      background: var(--surface2); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line);
+      padding: 6px 4px; text-align: center; font-weight: 600; font-size: .74rem;
+      color: var(--muted); text-transform: uppercase;
+    }
+    .cal-day-header:last-child { border-right: none }
+    .cal-day-header.today { color: var(--accent); background: var(--accent-light) }
+
+    .cal-time {
+      border-bottom: 1px solid var(--line); border-right: 1px solid var(--line);
+      padding: 4px 6px; color: var(--muted);
+      font-family: 'IBM Plex Mono', Consolas, monospace; font-size: .68rem;
+      text-align: right; background: var(--surface2);
+    }
+    .cal-cell {
+      border-bottom: 1px solid var(--line); border-right: 1px solid var(--line);
+      position: relative; min-height: 32px;
+    }
+    .cal-cell:nth-child(8n) { border-right: none }
+    .cal-cell.today-col { background: var(--accent-light) }
+    .cal-grid > :last-child { border-bottom: none }
+
+    .cal-block {
+      position: absolute; left: 2px; right: 2px;
+      border-radius: 4px; padding: 2px 5px;
+      font-size: .68rem; font-weight: 600;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      cursor: pointer; z-index: 2;
+      transition: opacity .15s; line-height: 1.3;
+    }
+    .cal-block:hover { opacity: .85 }
+    .cal-block.cancelled { opacity: .35; text-decoration: line-through }
+
+    .cal-popup {
+      position: fixed; z-index: 100;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px; min-width: 220px;
+      box-shadow: var(--shadow-md);
+    }
+    .cal-popup h4 { margin-bottom: 6px; font-size: .9rem }
+    .cal-popup .detail { font-size: .8rem; color: var(--muted); margin-bottom: 4px }
+    .cal-popup .actions { margin-top: 10px }
+    .cal-popup-overlay { position: fixed; inset: 0; z-index: 99; background: transparent }
+    .cal-note { font-size: .76rem; color: var(--muted); margin-top: 8px; font-style: italic }
+
+    /* Schedule block colors (light-theme-friendly) */
+    .scolor-0 { background: #dbeafe; color: #1e40af; border-left: 3px solid #3b82f6 }
+    .scolor-1 { background: #ede9fe; color: #5b21b6; border-left: 3px solid #8b5cf6 }
+    .scolor-2 { background: #dcfce7; color: #166534; border-left: 3px solid #22c55e }
+    .scolor-3 { background: #ffedd5; color: #9a3412; border-left: 3px solid #f97316 }
+    .scolor-4 { background: #fce7f3; color: #9d174d; border-left: 3px solid #ec4899 }
+    .scolor-5 { background: #ccfbf1; color: #115e59; border-left: 3px solid #14b8a6 }
+
+    /* ---- Divider ---- */
+    .divider { border: none; border-top: 1px solid var(--line); margin: 16px 0 }
+
+    /* ---- Empty state ---- */
+    .empty { text-align: center; padding: 24px; color: var(--muted); font-size: .84rem }
+
+    /* ---- Course form modal overlay ---- */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,.3); display: none;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex }
+    .modal {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 24px; max-width: 480px; width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,.15);
+    }
+    .modal h3 { font-size: .95rem; font-weight: 600; margin-bottom: 14px }
+
+    @media (max-width: 700px) {
+      .grid2, .grid3 { grid-template-columns: 1fr }
+      .course-grid { grid-template-columns: 1fr }
+      .cal-grid { font-size: .68rem }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- 1. Header -->
+    <div class="topbar">
+      <h1>LMS Automation</h1>
+      <div class="badges">
+        <span id="health" class="badge"><span class="dot"></span>checking...</span>
+        <span id="scheduler" class="badge"><span class="dot"></span>Scheduler: -</span>
+      </div>
+    </div>
+
+    <!-- 2. Getting Started (dismissible) -->
+    <div class="guide-card" id="guide_card">
+      <h3>Getting Started</h3>
+      <ol>
+        <li><strong>Add a course</strong> below with your LMS class URL, username, and password.</li>
+        <li><strong>Test the connection</strong> &mdash; use Quick Join with "Network Check" to verify your LMS is reachable.</li>
+        <li><strong>Create a schedule</strong> &mdash; select your course and set a recurring time. The bot auto-joins for you.</li>
+      </ol>
+      <span class="dismiss" id="dismiss_guide">Got it, hide this guide</span>
+    </div>
+
+    <!-- 3. Calendar -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Weekly Calendar</h2>
+      </div>
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button class="secondary sm" id="cal_prev">&larr;</button>
+          <button class="secondary sm" id="cal_today">Today</button>
+          <button class="secondary sm" id="cal_next">&rarr;</button>
+        </div>
+        <div class="cal-title" id="cal_range">-</div>
+      </div>
+      <div class="cal-grid" id="cal_grid"></div>
+      <div class="cal-note" id="cal_interval_note"></div>
+    </div>
+
+    <!-- 4. My Courses -->
+    <div class="card">
+      <div class="card-header">
+        <h2>My Courses</h2>
+        <p>Save your LMS courses here. Select a course when creating schedules or joining.</p>
+      </div>
+      <div class="course-grid" id="course_grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- 5. Schedule Classes -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Schedule Classes</h2>
+        <p>Create automatic join schedules. Select a course, pick a time, done.</p>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Course</label>
+          <select id="sch_course">
+            <option value="">-- select a course --</option>
+          </select>
+          <div class="desc">Which course to join for this schedule.</div>
+        </div>
+        <div class="field">
+          <label>Schedule Name</label>
+          <input id="sch_name" value="" placeholder="e.g. Morning Data Structures" />
+        </div>
+        <div class="field">
+          <label>Schedule Type</label>
+          <select id="sch_type">
+            <option value="weekly" selected>Weekly</option>
+            <option value="daily">Daily</option>
+            <option value="once">Once</option>
+            <option value="interval">Interval</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Class Time (HH:MM)</label>
+          <input id="sch_daily_time" type="time" value="09:00" />
+        </div>
+        <div class="field" id="field_weekdays">
+          <label>Weekdays</label>
+          <div class="checks" id="sch_weekday_checks">
+            <label><input type="checkbox" value="mon" checked /> Mon</label>
+            <label><input type="checkbox" value="tue" checked /> Tue</label>
+            <label><input type="checkbox" value="wed" checked /> Wed</label>
+            <label><input type="checkbox" value="thu" checked /> Thu</label>
+            <label><input type="checkbox" value="fri" checked /> Fri</label>
+            <label><input type="checkbox" value="sat" /> Sat</label>
+            <label><input type="checkbox" value="sun" /> Sun</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Early Join (min)</label>
+          <input id="sch_early_join" type="number" value="5" min="0" max="30" />
+          <div class="desc">Join this many minutes before class time.</div>
+        </div>
+        <div class="field" id="field_run_at" style="display:none">
+          <label>Run At (ISO datetime)</label>
+          <input id="sch_run_at" value="" placeholder="2026-02-12T09:30:00" />
+          <div class="desc">For "once" type only.</div>
+        </div>
+        <div class="field" id="field_interval" style="display:none">
+          <label>Interval Minutes</label>
+          <input id="sch_interval" type="number" value="60" />
+          <div class="desc">Repeat every N minutes.</div>
+        </div>
+      </div>
+
+      <details>
+        <summary>Schedule options</summary>
+        <div class="details-body">
+          <div class="grid2">
+            <div class="field">
+              <label>Timezone</label>
+              <input id="sch_timezone" value="Asia/Kolkata" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button class="primary" id="btn_schedule">Create Schedule</button>
+        <button class="secondary" id="btn_schedules">Refresh</button>
+      </div>
+
+      <!-- Schedules Table -->
+      <div class="table-wrap">
+        <table id="schedules_table">
+          <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>When</th><th>Early</th><th>Target</th><th>Enabled</th><th>Next Run</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. Exceptions -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Exceptions</h2>
+        <p>Cancel or move a class on a specific date without deleting the recurring schedule.</p>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Schedule ID</label>
+          <input id="exc_schedule_id" value="" placeholder="e.g. 3" />
+        </div>
+        <div class="field">
+          <label>Date (YYYY-MM-DD)</label>
+          <input id="exc_date" type="date" value="" />
+        </div>
+        <div class="field">
+          <label>New Time (move only)</label>
+          <input id="exc_run_at" value="" placeholder="2026-02-20T11:30:00" />
+        </div>
+        <div class="field">
+          <label>Note</label>
+          <input id="exc_note" value="" placeholder="e.g. faculty leave" />
+        </div>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="btn_exc_cancel">Cancel Date</button>
+        <button class="secondary" id="btn_exc_move">Move Date</button>
+        <button class="secondary" id="btn_exc_refresh">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table id="exceptions_table">
+          <thead><tr><th>ID</th><th>Schedule</th><th>Type</th><th>Date</th><th>Moved To</th><th>Active</th><th>Note</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 7. Global Defaults (advanced settings) -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Global Defaults</h2>
+        <p>Advanced settings applied to all schedules and joins. Saved automatically.</p>
+      </div>
+
+      <details>
+        <summary>Join behavior</summary>
+        <div class="details-body">
+          <div class="grid2">
+            <div class="field">
+              <label>Audio Mode</label>
+              <select id="def_audio_mode">
+                <option value="listen-only" selected>Listen only</option>
+                <option value="microphone">Microphone</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Browser Mode</label>
+              <select id="def_browser_mode">
+                <option value="headless" selected>Background (headless)</option>
+                <option value="headful">Visible (headful)</option>
+              </select>
+            </div>
+          </div>
+          <div class="checks" style="margin-top:12px">
+            <label><input id="def_low_resource" type="checkbox" checked /> Low resource mode</label>
+            <label><input id="def_network_check" type="checkbox" checked /> Network preflight</label>
+            <label><input id="def_force_login" type="checkbox" /> Force fresh login</label>
+            <label><input id="def_notify_desktop" type="checkbox" checked /> Desktop notifications</label>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Attendance assist</summary>
+        <div class="details-body">
+          <div class="checks" style="margin-bottom:12px">
+            <label><input id="def_attendance_assist" type="checkbox" /> Enable attendance assist</label>
+            <label><input id="def_attendance_auto_respond" type="checkbox" checked /> Auto reply in chat</label>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label>Keywords</label>
+              <input id="def_attendance_keywords" value="attendance,present,respond,yes sir,yes mam" />
+            </div>
+            <div class="field">
+              <label>Response</label>
+              <input id="def_attendance_response" value="Present sir" />
+            </div>
+            <div class="field">
+              <label>Watch (min)</label>
+              <input id="def_attendance_watch" type="number" value="60" />
+            </div>
+            <div class="field">
+              <label>Poll (sec)</label>
+              <input id="def_attendance_poll" type="number" value="15" />
+            </div>
+            <div class="field">
+              <label>Cooldown (sec)</label>
+              <input id="def_attendance_cooldown" type="number" value="180" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Whisper audio detection</summary>
+        <div class="details-body">
+          <div class="checks" style="margin-bottom:12px">
+            <label><input id="def_whisper_assist" type="checkbox" /> Enable Whisper</label>
+            <label><input id="def_whisper_notify_only" type="checkbox" checked /> Notify only</label>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label>Model</label>
+              <input id="def_whisper_model" value="tiny" />
+            </div>
+            <div class="field">
+              <label>Language</label>
+              <input id="def_whisper_language" value="en" />
+            </div>
+            <div class="field">
+              <label>Audio Source</label>
+              <input id="def_whisper_audio_source" list="audio_source_options" value="loopback" />
+              <datalist id="audio_source_options"></datalist>
+            </div>
+            <div class="field">
+              <label>Chunk (sec)</label>
+              <input id="def_whisper_chunk" type="number" value="8" />
+            </div>
+            <div class="field">
+              <label>Min Peak</label>
+              <input id="def_whisper_min_peak" type="number" step="0.0001" value="0.0030" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Email notifications</summary>
+        <div class="details-body">
+          <div class="grid2">
+            <div class="field">
+              <label>Email To</label>
+              <input id="def_notify_email" value="" placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label>Subject Prefix</label>
+              <input id="def_notify_prefix" value="[LMS Automation]" />
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- 8. Quick Join -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Quick Join</h2>
+        <p>Join a class right now. Pick a saved course or enter details manually.</p>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Course</label>
+          <select id="qj_course">
+            <option value="">-- select a course --</option>
+            <option value="__manual__">Manual entry...</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Run Mode</label>
+          <div class="checks"><label><input id="qj_async" type="checkbox" checked /> Run in background</label></div>
+        </div>
+      </div>
+
+      <!-- Manual override fields, hidden unless "Manual entry" selected -->
+      <div id="qj_manual_fields" style="display:none; margin-top:14px">
+        <div class="grid2">
+          <div class="field full">
+            <label>Class URL</label>
+            <input id="qj_class_url" value="" placeholder="https://lms.example.edu/mod/bigbluebuttonbn/view.php?id=..." />
+          </div>
+          <div class="field">
+            <label>Username</label>
+            <input id="qj_username" value="" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input id="qj_password" type="password" value="" />
+          </div>
+          <div class="field">
+            <label>Course URL (fallback)</label>
+            <input id="qj_course_url" value="" />
+          </div>
+          <div class="field">
+            <label>Course Name (fallback)</label>
+            <input id="qj_course_name" value="" />
+          </div>
+          <div class="field">
+            <label>Join Button Text</label>
+            <input id="qj_join_text" value="Join online class" />
+          </div>
+          <div class="field full">
+            <label>Cookies File</label>
+            <input id="qj_cookies_file" value="" placeholder="path/to/cookies.json" />
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="btn_run">Start Join</button>
+        <button class="secondary" id="btn_check">Network Check</button>
+        <button class="secondary" id="btn_audio_devices">Audio Devices</button>
+        <button class="secondary" id="btn_audio_test">Test Audio</button>
+        <button class="secondary" id="btn_audio_calibrate">Calibrate</button>
+        <button class="secondary" id="btn_notify">Notifications</button>
+      </div>
+    </div>
+
+    <!-- 9. Recent Runs -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Recent Runs</h2>
+        <button class="secondary sm" id="btn_refresh">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table id="runs_table">
+          <thead><tr><th>ID</th><th>Status</th><th>Target</th><th>Started</th><th>Finished</th><th>Error</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 10. Result Log -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Result Log</h2>
+      </div>
+      <div id="result" class="log">Ready. Add a course above, then create a schedule or use Quick Join.</div>
+    </div>
+  </div>
+
+  <!-- Calendar popup -->
+  <div class="cal-popup-overlay" id="cal_overlay" style="display:none"></div>
+  <div class="cal-popup" id="cal_popup" style="display:none">
+    <h4 id="popup_name">-</h4>
+    <div class="detail" id="popup_time">-</div>
+    <div class="detail" id="popup_early">-</div>
+    <div class="detail" id="popup_type">-</div>
+    <div class="detail" id="popup_status">-</div>
+    <div class="actions">
+      <button class="secondary sm" id="popup_toggle">-</button>
+      <button class="danger sm" id="popup_delete">Delete</button>
+      <button class="secondary sm" id="popup_close">Close</button>
+    </div>
+  </div>
+
+  <!-- Course add/edit modal -->
+  <div class="modal-overlay" id="course_modal">
+    <div class="modal">
+      <h3 id="course_modal_title">Add Course</h3>
+      <div class="grid2">
+        <div class="field full">
+          <label>Course Label</label>
+          <input id="cf_label" placeholder="e.g. Data Structures - Prof. Rao" />
+          <div class="desc">A name you'll recognize this course by.</div>
+        </div>
+        <div class="field full">
+          <label>Class URL</label>
+          <input id="cf_class_url" placeholder="https://lms.example.edu/mod/bigbluebuttonbn/view.php?id=..." />
+          <div class="desc">Direct link to the BigBlueButton activity page.</div>
+        </div>
+        <div class="field">
+          <label>Username</label>
+          <input id="cf_username" placeholder="LMS username" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="cf_password" type="password" placeholder="LMS password" />
+        </div>
+      </div>
+      <details style="margin-top:12px">
+        <summary>Optional fields</summary>
+        <div class="details-body">
+          <div class="grid2">
+            <div class="field full">
+              <label>Course URL (fallback)</label>
+              <input id="cf_course_url" placeholder="https://lms.example.edu/course/view.php?id=..." />
+            </div>
+            <div class="field">
+              <label>Course Name (fallback)</label>
+              <input id="cf_course_name" placeholder="Exact course card text" />
+            </div>
+            <div class="field">
+              <label>Join Button Text</label>
+              <input id="cf_join_text" value="Join online class" />
+            </div>
+            <div class="field full">
+              <label>Cookies File</label>
+              <input id="cf_cookies_file" placeholder="path/to/cookies.json" />
+            </div>
+          </div>
+        </div>
+      </details>
+      <div class="actions" style="margin-top:16px">
+        <button class="primary" id="btn_save_course">Save Course</button>
+        <button class="secondary" id="btn_cancel_course">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========== HELPERS ========== */
+    const api = "";
+    let notifications = (typeof Notification !== "undefined" && Notification.permission === "granted");
+    const seenRunStates = {};
+    const notified = new Set();
+
+    function el(id) { return document.getElementById(id) }
+    function val(id) { return (el(id).value || "").trim() }
+    function checked(id) { return el(id).checked }
+
+    function prettyResult(obj) {
+      if (typeof obj === "string") return obj;
+      const lines = [];
+      if (obj.status) lines.push(`Status: ${obj.status}`);
+      if (obj.run_id) lines.push(`Run ID: ${obj.run_id}`);
+      if (obj.schedule?.id) lines.push(`Schedule ID: ${obj.schedule.id}`);
+      if (obj.schedule?.name) lines.push(`Schedule: ${obj.schedule.name}`);
+      if (obj.schedule?.next_run_at) lines.push(`Next run: ${obj.schedule.next_run_at}`);
+      if (obj.error) lines.push(`Error: ${obj.error}`);
+      if (obj.detail) lines.push(`Detail: ${obj.detail}`);
+      if (obj.network?.reachable !== undefined) lines.push(`LMS reachable: ${obj.network.reachable ? "yes" : "no"}`);
+      if (obj.network?.latency_ms) lines.push(`Latency: ${obj.network.latency_ms}ms`);
+      if (lines.length > 0) {
+        return lines.join("\n") + "\n\n--- Full Response ---\n" + JSON.stringify(obj, null, 2);
+      }
+      return JSON.stringify(obj, null, 2);
+    }
+
+    function setResult(obj) { el("result").textContent = prettyResult(obj) }
+
+    /* ========== GUIDE DISMISS ========== */
+    if (localStorage.getItem("lms_guide_dismissed")) {
+      const gc = el("guide_card");
+      if (gc) gc.style.display = "none";
+    }
+    el("dismiss_guide")?.addEventListener("click", () => {
+      localStorage.setItem("lms_guide_dismissed", "1");
+      el("guide_card").style.display = "none";
+    });
+
+    /* ========== COURSE PROFILES (localStorage) ========== */
+    const COURSES_KEY = "lms_course_profiles";
+    let courseProfiles = [];
+    let editingCourseIdx = -1;
+
+    function loadCourses() {
+      try { courseProfiles = JSON.parse(localStorage.getItem(COURSES_KEY)) || []; } catch { courseProfiles = []; }
+    }
+    function saveCourses() {
+      localStorage.setItem(COURSES_KEY, JSON.stringify(courseProfiles));
+    }
+    function getCourse(idx) { return courseProfiles[idx] || null }
+
+    function renderCourseGrid() {
+      const grid = el("course_grid");
+      grid.innerHTML = "";
+      courseProfiles.forEach((c, i) => {
+        const card = document.createElement("div");
+        card.className = "course-card";
+        card.innerHTML = `
+          <h4>${escHtml(c.label || "Untitled")}</h4>
+          <div class="course-url">${escHtml(c.class_url || c.course_url || c.course_name || "-")}</div>
+          <div class="course-actions">
+            <button class="secondary sm" data-edit="${i}">Edit</button>
+            <button class="danger sm" data-del="${i}">Del</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      // "Add" card
+      const add = document.createElement("div");
+      add.className = "add-course-card";
+      add.textContent = "+ Add Course";
+      add.addEventListener("click", () => openCourseModal(-1));
+      grid.appendChild(add);
+
+      // Delegated click for edit/delete
+      grid.addEventListener("click", (e) => {
+        const editBtn = e.target.closest("[data-edit]");
+        const delBtn = e.target.closest("[data-del]");
+        if (editBtn) openCourseModal(Number(editBtn.dataset.edit));
+        if (delBtn) {
+          courseProfiles.splice(Number(delBtn.dataset.del), 1);
+          saveCourses();
+          renderCourseGrid();
+          refreshCourseDropdowns();
+        }
+      });
+
+      refreshCourseDropdowns();
+    }
+
+    function escHtml(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+    function openCourseModal(idx) {
+      editingCourseIdx = idx;
+      const c = idx >= 0 ? courseProfiles[idx] : {};
+      el("course_modal_title").textContent = idx >= 0 ? "Edit Course" : "Add Course";
+      el("cf_label").value = c.label || "";
+      el("cf_class_url").value = c.class_url || "";
+      el("cf_username").value = c.username || "";
+      el("cf_password").value = c.password || "";
+      el("cf_course_url").value = c.course_url || "";
+      el("cf_course_name").value = c.course_name || "";
+      el("cf_join_text").value = c.join_text || "Join online class";
+      el("cf_cookies_file").value = c.cookies_file || "";
+      el("course_modal").classList.add("open");
+    }
+
+    function closeCourseModal() {
+      el("course_modal").classList.remove("open");
+      editingCourseIdx = -1;
+    }
+
+    el("btn_save_course").addEventListener("click", () => {
+      const profile = {
+        label: val("cf_label") || "Untitled",
+        class_url: val("cf_class_url"),
+        username: val("cf_username"),
+        password: el("cf_password").value || "",
+        course_url: val("cf_course_url"),
+        course_name: val("cf_course_name"),
+        join_text: val("cf_join_text") || "Join online class",
+        cookies_file: val("cf_cookies_file"),
+      };
+      if (editingCourseIdx >= 0) {
+        courseProfiles[editingCourseIdx] = profile;
+      } else {
+        courseProfiles.push(profile);
+      }
+      saveCourses();
+      renderCourseGrid();
+      closeCourseModal();
+    });
+    el("btn_cancel_course").addEventListener("click", closeCourseModal);
+    el("course_modal").addEventListener("click", (e) => {
+      if (e.target === el("course_modal")) closeCourseModal();
+    });
+
+    function refreshCourseDropdowns() {
+      [el("sch_course"), el("qj_course")].forEach(sel => {
+        const prev = sel.value;
+        const isQJ = sel.id === "qj_course";
+        sel.innerHTML = '<option value="">-- select a course --</option>';
+        if (isQJ) {
+          sel.innerHTML += '<option value="__manual__">Manual entry...</option>';
+        }
+        courseProfiles.forEach((c, i) => {
+          const opt = document.createElement("option");
+          opt.value = i;
+          opt.textContent = c.label || "Untitled";
+          sel.appendChild(opt);
+        });
+        // Restore selection if still valid
+        if (prev && sel.querySelector(`option[value="${prev}"]`)) sel.value = prev;
+      });
+    }
+
+    /* ========== GLOBAL DEFAULTS (localStorage) ========== */
+    const DEFAULTS_KEY = "lms_global_defaults";
+
+    function loadDefaults() {
+      let d = {};
+      try { d = JSON.parse(localStorage.getItem(DEFAULTS_KEY)) || {}; } catch {}
+      // Apply to form
+      if (d.audio_mode) el("def_audio_mode").value = d.audio_mode;
+      if (d.browser_mode) el("def_browser_mode").value = d.browser_mode;
+      if (d.low_resource !== undefined) el("def_low_resource").checked = d.low_resource;
+      if (d.network_check !== undefined) el("def_network_check").checked = d.network_check;
+      if (d.force_login !== undefined) el("def_force_login").checked = d.force_login;
+      if (d.notify_desktop !== undefined) el("def_notify_desktop").checked = d.notify_desktop;
+      if (d.attendance_assist !== undefined) el("def_attendance_assist").checked = d.attendance_assist;
+      if (d.attendance_auto_respond !== undefined) el("def_attendance_auto_respond").checked = d.attendance_auto_respond;
+      if (d.attendance_keywords) el("def_attendance_keywords").value = d.attendance_keywords;
+      if (d.attendance_response) el("def_attendance_response").value = d.attendance_response;
+      if (d.attendance_watch) el("def_attendance_watch").value = d.attendance_watch;
+      if (d.attendance_poll) el("def_attendance_poll").value = d.attendance_poll;
+      if (d.attendance_cooldown) el("def_attendance_cooldown").value = d.attendance_cooldown;
+      if (d.whisper_assist !== undefined) el("def_whisper_assist").checked = d.whisper_assist;
+      if (d.whisper_notify_only !== undefined) el("def_whisper_notify_only").checked = d.whisper_notify_only;
+      if (d.whisper_model) el("def_whisper_model").value = d.whisper_model;
+      if (d.whisper_language) el("def_whisper_language").value = d.whisper_language;
+      if (d.whisper_audio_source) el("def_whisper_audio_source").value = d.whisper_audio_source;
+      if (d.whisper_chunk) el("def_whisper_chunk").value = d.whisper_chunk;
+      if (d.whisper_min_peak) el("def_whisper_min_peak").value = d.whisper_min_peak;
+      if (d.notify_email) el("def_notify_email").value = d.notify_email;
+      if (d.notify_prefix) el("def_notify_prefix").value = d.notify_prefix;
+    }
+
+    function saveDefaults() {
+      const d = {
+        audio_mode: val("def_audio_mode"),
+        browser_mode: val("def_browser_mode"),
+        low_resource: checked("def_low_resource"),
+        network_check: checked("def_network_check"),
+        force_login: checked("def_force_login"),
+        notify_desktop: checked("def_notify_desktop"),
+        attendance_assist: checked("def_attendance_assist"),
+        attendance_auto_respond: checked("def_attendance_auto_respond"),
+        attendance_keywords: val("def_attendance_keywords"),
+        attendance_response: val("def_attendance_response"),
+        attendance_watch: Number(val("def_attendance_watch") || 60),
+        attendance_poll: Number(val("def_attendance_poll") || 15),
+        attendance_cooldown: Number(val("def_attendance_cooldown") || 180),
+        whisper_assist: checked("def_whisper_assist"),
+        whisper_notify_only: checked("def_whisper_notify_only"),
+        whisper_model: val("def_whisper_model") || "tiny",
+        whisper_language: val("def_whisper_language") || "en",
+        whisper_audio_source: val("def_whisper_audio_source") || "loopback",
+        whisper_chunk: Number(val("def_whisper_chunk") || 8),
+        whisper_min_peak: Number(val("def_whisper_min_peak") || 0.003),
+        notify_email: val("def_notify_email"),
+        notify_prefix: val("def_notify_prefix") || "[LMS Automation]",
+      };
+      localStorage.setItem(DEFAULTS_KEY, JSON.stringify(d));
+    }
+
+    // Auto-save defaults on any change inside the Global Defaults card
+    document.querySelectorAll(
+      '#def_audio_mode,#def_browser_mode,#def_low_resource,#def_network_check,#def_force_login,' +
+      '#def_notify_desktop,#def_attendance_assist,#def_attendance_auto_respond,' +
+      '#def_attendance_keywords,#def_attendance_response,#def_attendance_watch,' +
+      '#def_attendance_poll,#def_attendance_cooldown,#def_whisper_assist,#def_whisper_notify_only,' +
+      '#def_whisper_model,#def_whisper_language,#def_whisper_audio_source,#def_whisper_chunk,' +
+      '#def_whisper_min_peak,#def_notify_email,#def_notify_prefix'
+    ).forEach(e => {
+      e.addEventListener("change", saveDefaults);
+      e.addEventListener("input", saveDefaults);
+    });
+
+    /* ========== BUILD PAYLOAD ========== */
+    function buildPayload(courseProfile) {
+      const c = courseProfile || {};
+      return {
+        class_url: c.class_url || null,
+        course_url: c.course_url || null,
+        course_name: c.course_name || null,
+        username: c.username || null,
+        password: c.password || null,
+        join_text: c.join_text || null,
+        cookies_file: c.cookies_file || null,
+        audio_mode: val("def_audio_mode"),
+        headless: val("def_browser_mode") !== "headful",
+        low_resource_mode: checked("def_low_resource"),
+        force_login: checked("def_force_login"),
+        network_check: checked("def_network_check"),
+        attendance_assist: checked("def_attendance_assist"),
+        attendance_auto_respond: checked("def_attendance_auto_respond"),
+        whisper_assist: checked("def_whisper_assist"),
+        whisper_notify_only: checked("def_whisper_notify_only"),
+        whisper_model: val("def_whisper_model") || "tiny",
+        whisper_language: val("def_whisper_language") || "en",
+        whisper_audio_source: val("def_whisper_audio_source") || "loopback",
+        whisper_chunk_sec: Number(val("def_whisper_chunk") || 8),
+        whisper_min_peak: Number(val("def_whisper_min_peak") || 0.003),
+        attendance_keywords: (val("def_attendance_keywords") || "").split(",").map(s => s.trim()).filter(Boolean),
+        attendance_response: val("def_attendance_response") || null,
+        attendance_watch_minutes: Number(val("def_attendance_watch") || 60),
+        attendance_poll_sec: Number(val("def_attendance_poll") || 15),
+        attendance_cooldown_sec: Number(val("def_attendance_cooldown") || 180),
+        notify_desktop: checked("def_notify_desktop"),
+        notify_email_to: val("def_notify_email") || null,
+        notify_subject_prefix: val("def_notify_prefix") || null,
+      };
+    }
+
+    /* Manual Quick Join payload (when no course profile selected) */
+    function buildManualPayload() {
+      return buildPayload({
+        class_url: val("qj_class_url"),
+        course_url: val("qj_course_url"),
+        course_name: val("qj_course_name"),
+        username: val("qj_username"),
+        password: el("qj_password").value || "",
+        join_text: val("qj_join_text") || "Join online class",
+        cookies_file: val("qj_cookies_file"),
+      });
+    }
+
+    function getQuickJoinPayload() {
+      const sel = val("qj_course");
+      if (sel === "__manual__" || sel === "") {
+        if (sel === "") return null; // nothing selected
+        return buildManualPayload();
+      }
+      const idx = Number(sel);
+      const course = getCourse(idx);
+      if (!course) return null;
+      return buildPayload(course);
+    }
+
+    function getSchedulePayload() {
+      const idx = Number(val("sch_course"));
+      const course = getCourse(idx);
+      if (!course) return null;
+      return buildPayload(course);
+    }
+
+    /* ========== SCHEDULE TYPE CONDITIONAL FIELDS ========== */
+    el("sch_type").addEventListener("change", updateScheduleFields);
+    function updateScheduleFields() {
+      const t = val("sch_type");
+      el("field_weekdays").style.display = t === "weekly" ? "" : "none";
+      el("field_run_at").style.display = t === "once" ? "" : "none";
+      el("field_interval").style.display = t === "interval" ? "" : "none";
+    }
+    updateScheduleFields();
+
+    /* Quick Join manual toggle */
+    el("qj_course").addEventListener("change", () => {
+      el("qj_manual_fields").style.display = val("qj_course") === "__manual__" ? "" : "none";
+    });
+
+    /* ========== DATE HELPERS ========== */
+    function getMonday(d) {
+      const dt = new Date(d);
+      const day = dt.getDay();
+      const diff = dt.getDate() - day + (day === 0 ? -6 : 1);
+      dt.setDate(diff);
+      dt.setHours(0, 0, 0, 0);
+      return dt;
+    }
+    function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r }
+    function fmtDate(d) { return d.toISOString().slice(0, 10) }
+    function fmtDateShort(d) {
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return `${months[d.getMonth()]} ${d.getDate()}`;
+    }
+    const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const DAY_MAP = { mon: 0, tue: 1, wed: 2, thu: 3, fri: 4, sat: 5, sun: 6 };
+
+    /* ========== CALENDAR ========== */
+    let calWeekStart = getMonday(new Date());
+    let allSchedules = [];
+    let allExceptions = [];
+    const CAL_START_HOUR = 7;
+    const CAL_END_HOUR = 21;
+    const BLOCK_COLORS = 6;
+
+    function buildCalendarGrid() {
+      const grid = el("cal_grid");
+      grid.innerHTML = "";
+      const today = new Date();
+      const todayStr = fmtDate(today);
+      const weekDates = [];
+      for (let i = 0; i < 7; i++) weekDates.push(addDays(calWeekStart, i));
+
+      el("cal_range").textContent = `${fmtDateShort(weekDates[0])} \u2013 ${fmtDateShort(weekDates[6])}, ${weekDates[0].getFullYear()}`;
+
+      // Corner
+      const corner = document.createElement("div");
+      corner.className = "cal-corner";
+      grid.appendChild(corner);
+
+      // Day headers
+      for (let i = 0; i < 7; i++) {
+        const hdr = document.createElement("div");
+        hdr.className = "cal-day-header" + (fmtDate(weekDates[i]) === todayStr ? " today" : "");
+        hdr.textContent = `${DAY_NAMES[i]} ${weekDates[i].getDate()}`;
+        grid.appendChild(hdr);
+      }
+
+      // Time rows
+      for (let h = CAL_START_HOUR; h <= CAL_END_HOUR; h++) {
+        const timeCell = document.createElement("div");
+        timeCell.className = "cal-time";
+        timeCell.textContent = `${String(h).padStart(2, "0")}:00`;
+        grid.appendChild(timeCell);
+        for (let d = 0; d < 7; d++) {
+          const cell = document.createElement("div");
+          cell.className = "cal-cell" + (fmtDate(weekDates[d]) === todayStr ? " today-col" : "");
+          cell.dataset.day = d;
+          cell.dataset.hour = h;
+          grid.appendChild(cell);
+        }
+      }
+
+      // Place schedule blocks
+      const intervalSchedules = [];
+      for (const sch of allSchedules) {
+        if (!sch.enabled) continue;
+        const colorIdx = (sch.id % BLOCK_COLORS);
+        const daily_time = sch.daily_time || "";
+        const timeMatch = daily_time.match(/^(\d{2}):(\d{2})$/);
+
+        if (sch.schedule_type === "daily" && timeMatch) {
+          const hour = parseInt(timeMatch[1], 10);
+          const minute = parseInt(timeMatch[2], 10);
+          for (let d = 0; d < 7; d++) {
+            const dateStr = fmtDate(weekDates[d]);
+            const exc = findException(sch.id, dateStr);
+            placeBlock(grid, d, hour, minute, sch, colorIdx, exc);
+          }
+        } else if (sch.schedule_type === "weekly" && timeMatch) {
+          const hour = parseInt(timeMatch[1], 10);
+          const minute = parseInt(timeMatch[2], 10);
+          const days = sch.weekdays || [];
+          for (const dayName of days) {
+            const dayIdx = DAY_MAP[dayName];
+            if (dayIdx === undefined) continue;
+            const dateStr = fmtDate(weekDates[dayIdx]);
+            const exc = findException(sch.id, dateStr);
+            placeBlock(grid, dayIdx, hour, minute, sch, colorIdx, exc);
+          }
+        } else if (sch.schedule_type === "once") {
+          const runAt = sch.run_at_utc;
+          if (runAt) {
+            const dt = new Date(runAt);
+            const localDate = fmtDate(dt);
+            for (let d = 0; d < 7; d++) {
+              if (fmtDate(weekDates[d]) === localDate) {
+                placeBlock(grid, d, dt.getHours(), dt.getMinutes(), sch, colorIdx, null);
+              }
+            }
+          }
+        } else if (sch.schedule_type === "interval") {
+          intervalSchedules.push(sch);
+        }
+      }
+
+      // Moved exceptions
+      for (const exc of allExceptions) {
+        if (!exc.active || exc.executed) continue;
+        if (exc.change_type !== "move" || !exc.new_run_at_utc) continue;
+        const dt = new Date(exc.new_run_at_utc);
+        const localDate = fmtDate(dt);
+        for (let d = 0; d < 7; d++) {
+          if (fmtDate(weekDates[d]) === localDate) {
+            const sch = allSchedules.find(s => s.id === exc.schedule_id);
+            if (!sch) continue;
+            placeMovedBlock(grid, d, dt.getHours(), dt.getMinutes(), sch, sch.id % BLOCK_COLORS, exc);
+          }
+        }
+      }
+
+      if (intervalSchedules.length > 0) {
+        el("cal_interval_note").textContent =
+          "Interval schedules not shown: " +
+          intervalSchedules.map(s => `${s.name} (every ${s.interval_minutes}m)`).join(", ");
+      } else {
+        el("cal_interval_note").textContent = "";
+      }
+    }
+
+    function findException(scheduleId, dateStr) {
+      return allExceptions.find(e =>
+        e.schedule_id === scheduleId &&
+        e.original_local_date === dateStr &&
+        e.active && !e.executed
+      ) || null;
+    }
+
+    function placeBlock(grid, dayIdx, hour, minute, sch, colorIdx, exc) {
+      if (hour < CAL_START_HOUR || hour > CAL_END_HOUR) return;
+      const cells = grid.querySelectorAll(`.cal-cell[data-day="${dayIdx}"][data-hour="${hour}"]`);
+      if (cells.length === 0) return;
+      const cell = cells[0];
+      const block = document.createElement("div");
+      const cancelled = exc && exc.change_type === "cancel";
+      block.className = `cal-block scolor-${colorIdx}` + (cancelled ? " cancelled" : "");
+      const earlyStr = sch.early_join_minutes ? ` (-${sch.early_join_minutes}m)` : "";
+      block.textContent = `${sch.name} ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}${earlyStr}`;
+      block.style.top = `${(minute / 60) * 100}%`;
+      block.title = cancelled ? `CANCELLED: ${sch.name}` : sch.name;
+      block.addEventListener("click", (e) => showPopup(e, sch, exc));
+      cell.appendChild(block);
+    }
+
+    function placeMovedBlock(grid, dayIdx, hour, minute, sch, colorIdx, exc) {
+      if (hour < CAL_START_HOUR || hour > CAL_END_HOUR) return;
+      const cells = grid.querySelectorAll(`.cal-cell[data-day="${dayIdx}"][data-hour="${hour}"]`);
+      if (cells.length === 0) return;
+      const cell = cells[0];
+      const block = document.createElement("div");
+      block.className = `cal-block scolor-${colorIdx}`;
+      block.style.top = `${(minute / 60) * 100}%`;
+      block.style.borderStyle = "dashed";
+      const earlyStr = sch.early_join_minutes ? ` (-${sch.early_join_minutes}m)` : "";
+      block.textContent = `${sch.name} ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}${earlyStr} [moved]`;
+      block.title = `MOVED: ${sch.name} from ${exc.original_local_date}`;
+      block.addEventListener("click", (e) => showPopup(e, sch, exc));
+      cell.appendChild(block);
+    }
+
+    /* ========== POPUP ========== */
+    let popupSchedule = null;
+    function showPopup(e, sch, exc) {
+      e.stopPropagation();
+      popupSchedule = sch;
+      const popup = el("cal_popup");
+      const overlay = el("cal_overlay");
+      el("popup_name").textContent = sch.name;
+      const time = sch.daily_time || (sch.run_at_utc ? new Date(sch.run_at_utc).toLocaleTimeString() : "-");
+      el("popup_time").textContent = `Time: ${time}`;
+      el("popup_early").textContent = `Early join: ${sch.early_join_minutes || 0} min`;
+      el("popup_type").textContent = `Type: ${sch.schedule_type}` +
+        (sch.weekdays && sch.weekdays.length ? ` [${sch.weekdays.join(",")}]` : "");
+      const statusText = exc
+        ? (exc.change_type === "cancel" ? "CANCELLED" : `MOVED to ${exc.new_run_at_utc}`)
+        : (sch.enabled ? "Active" : "Disabled");
+      el("popup_status").textContent = `Status: ${statusText}`;
+      el("popup_toggle").textContent = sch.enabled ? "Disable" : "Enable";
+      popup.style.display = "block";
+      overlay.style.display = "block";
+      const rect = popup.getBoundingClientRect();
+      let x = e.clientX + 10;
+      let y = e.clientY + 10;
+      if (x + rect.width > window.innerWidth) x = window.innerWidth - rect.width - 10;
+      if (y + rect.height > window.innerHeight) y = window.innerHeight - rect.height - 10;
+      popup.style.left = x + "px";
+      popup.style.top = y + "px";
+    }
+    function hidePopup() {
+      el("cal_popup").style.display = "none";
+      el("cal_overlay").style.display = "none";
+      popupSchedule = null;
+    }
+    el("cal_overlay").addEventListener("click", hidePopup);
+    el("popup_close").addEventListener("click", hidePopup);
+    el("popup_toggle").addEventListener("click", async () => {
+      if (!popupSchedule) return;
+      await request(`/schedules/${popupSchedule.id}`, "PATCH", { enabled: !popupSchedule.enabled });
+      hidePopup();
+      await refreshSchedules();
+    });
+    el("popup_delete").addEventListener("click", async () => {
+      if (!popupSchedule) return;
+      await request(`/schedules/${popupSchedule.id}`, "DELETE");
+      hidePopup();
+      await refreshSchedules();
+    });
+
+    /* Calendar nav */
+    el("cal_prev").addEventListener("click", () => { calWeekStart = addDays(calWeekStart, -7); buildCalendarGrid() });
+    el("cal_today").addEventListener("click", () => { calWeekStart = getMonday(new Date()); buildCalendarGrid() });
+    el("cal_next").addEventListener("click", () => { calWeekStart = addDays(calWeekStart, 7); buildCalendarGrid() });
+
+    /* ========== API ========== */
+    async function request(path, method = "GET", body = null) {
+      const options = { method, headers: {} };
+      if (body) { options.headers["Content-Type"] = "application/json"; options.body = JSON.stringify(body); }
+      const res = await fetch(`${api}${path}`, options);
+      let data = {};
+      try { data = await res.json(); } catch {}
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function refreshHealth() {
+      try {
+        const data = await request("/health");
+        const h = el("health");
+        h.innerHTML = `<span class="dot"></span>${data.status}`;
+        h.className = "badge ok";
+        const s = el("scheduler");
+        s.innerHTML = `<span class="dot"></span>Scheduler: ${data.scheduler?.jobs_in_memory ?? 0} jobs`;
+        s.className = "badge" + (data.scheduler?.started ? " ok" : " warn");
+      } catch {
+        const h = el("health");
+        h.innerHTML = `<span class="dot"></span>offline`;
+        h.className = "badge bad";
+        el("scheduler").innerHTML = `<span class="dot"></span>Scheduler: -`;
+      }
+    }
+
+    function rowStatusClass(status) {
+      if (status === "success") return "ok-text";
+      if (status === "failed") return "bad-text";
+      if (status === "running" || status === "queued") return "warn-text";
+      return "";
+    }
+
+    async function refreshRuns() {
+      const data = await request("/runs?limit=20");
+      const tbody = el("runs_table").querySelector("tbody");
+      tbody.innerHTML = "";
+      for (const run of data.runs) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${run.id}</td>
+          <td class="${rowStatusClass(run.status)}">${run.status}</td>
+          <td>${run.course_name || "-"}</td>
+          <td>${run.created_at || "-"}</td>
+          <td>${run.finished_at || "-"}</td>
+          <td>${run.error || "-"}</td>
+        `;
+        tbody.appendChild(tr);
+        const completed = run.status === "success" || run.status === "failed";
+        if (notifications && completed && seenRunStates[run.id] !== run.status && !notified.has(run.id)) {
+          try {
+            new Notification(`LMS Run #${run.id} ${run.status}`, { body: run.course_name || "Run complete" });
+            notified.add(run.id);
+          } catch {}
+        }
+        seenRunStates[run.id] = run.status;
+      }
+    }
+
+    async function refreshSchedules() {
+      const data = await request("/schedules");
+      allSchedules = data.schedules || [];
+      const tbody = el("schedules_table").querySelector("tbody");
+      tbody.innerHTML = "";
+      for (const item of allSchedules) {
+        const payload = item.payload || {};
+        const target = payload.class_url || payload.course_url || payload.course_name || "-";
+        let when = "-";
+        if (item.schedule_type === "once") {
+          when = item.run_at_utc || "-";
+        } else if (item.schedule_type === "daily") {
+          when = item.daily_time || "-";
+        } else if (item.schedule_type === "weekly") {
+          when = `${item.daily_time || "-"} [${(item.weekdays || []).join(",")}]`;
+        } else if (item.schedule_type === "interval") {
+          when = `every ${item.interval_minutes || "-"} min`;
+        }
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.id}</td>
+          <td>${escHtml(item.name)}</td>
+          <td>${item.schedule_type}</td>
+          <td>${when}</td>
+          <td>${item.early_join_minutes ?? 5}</td>
+          <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(target)}">${escHtml(target)}</td>
+          <td class="${item.enabled ? "ok-text" : "muted-text"}">${item.enabled ? "on" : "off"}</td>
+          <td>${item.next_run_at || "-"}</td>
+          <td>
+            <button class="secondary sm" data-act="toggle" data-id="${item.id}" data-enabled="${item.enabled}">
+              ${item.enabled ? "Disable" : "Enable"}
+            </button>
+            <button class="danger sm" data-act="delete" data-id="${item.id}">Del</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+      buildCalendarGrid();
+    }
+
+    async function refreshExceptions() {
+      const raw = val("exc_schedule_id");
+      const path = raw ? `/schedule-exceptions?schedule_id=${encodeURIComponent(raw)}` : "/schedule-exceptions";
+      const data = await request(path);
+      allExceptions = data.exceptions || [];
+      const tbody = el("exceptions_table").querySelector("tbody");
+      tbody.innerHTML = "";
+      for (const item of allExceptions) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.schedule_id}</td>
+          <td>${item.change_type}</td>
+          <td>${item.original_local_date}</td>
+          <td>${item.new_run_at_utc || "-"}</td>
+          <td class="${item.active ? "ok-text" : "muted-text"}">${item.active ? "on" : "off"}</td>
+          <td>${item.note || "-"}</td>
+          <td>
+            <button class="secondary sm" data-exc-act="toggle" data-id="${item.id}" data-active="${item.active}">
+              ${item.active ? "Disable" : "Enable"}
+            </button>
+            <button class="danger sm" data-exc-act="delete" data-id="${item.id}">Del</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+      buildCalendarGrid();
+    }
+
+    /* ========== ACTIONS ========== */
+    async function runJoin() {
+      const payload = getQuickJoinPayload();
+      if (!payload) {
+        setResult("Select a course or choose 'Manual entry' and fill in the details.");
+        return;
+      }
+      if (!payload.class_url && !payload.course_url && !payload.course_name) {
+        setResult("The selected course has no class URL, course URL, or course name configured.");
+        return;
+      }
+      const asyncMode = checked("qj_async");
+      const endpoint = asyncMode ? "/join-class-async" : "/join-class";
+      const data = await request(endpoint, "POST", payload);
+      setResult(data);
+      await refreshRuns();
+    }
+
+    async function runNetworkCheck() {
+      const payload = getQuickJoinPayload();
+      if (!payload) {
+        setResult("Select a course first.");
+        return;
+      }
+      const data = await request("/network-check", "POST", payload);
+      setResult(data);
+    }
+
+    async function listAudioDevices() {
+      const data = await request("/audio-devices");
+      const options = el("audio_source_options");
+      options.innerHTML = "";
+      const devices = data.audio?.devices || [];
+      for (const item of devices) {
+        const opt = document.createElement("option");
+        opt.value = `${item.index}: ${item.name}`;
+        options.appendChild(opt);
+      }
+      const rec = data.audio?.recommended_loopback;
+      if (rec && rec.name) {
+        el("def_whisper_audio_source").value = rec.name;
+        saveDefaults();
+      }
+      setResult(data);
+    }
+
+    async function testAudioSource() {
+      const req = {
+        source: val("def_whisper_audio_source") || "loopback",
+        duration_sec: Number(val("def_whisper_chunk") || 8),
+        sample_rate: 16000,
+        min_peak: Number(val("def_whisper_min_peak") || 0.003)
+      };
+      const data = await request("/audio-test", "POST", req);
+      setResult(data);
+    }
+
+    async function calibrateAudioSource() {
+      const req = {
+        source: val("def_whisper_audio_source") || "loopback",
+        duration_sec: Math.max(3, Number(val("def_whisper_chunk") || 8)),
+        sample_rate: 16000
+      };
+      const data = await request("/audio-calibrate", "POST", req);
+      const suggested = data?.audio_calibration?.recommended_min_peak;
+      if (typeof suggested === "number") {
+        el("def_whisper_min_peak").value = suggested.toFixed(4);
+        saveDefaults();
+      }
+      setResult(data);
+    }
+
+    function getSelectedWeekdays() {
+      const checks = el("sch_weekday_checks").querySelectorAll("input[type=checkbox]:checked");
+      return Array.from(checks).map(cb => cb.value);
+    }
+
+    async function createSchedule() {
+      const payload = getSchedulePayload();
+      if (!payload) {
+        setResult("Select a course for this schedule.");
+        return;
+      }
+      if (!payload.class_url && !payload.course_url && !payload.course_name) {
+        setResult("The selected course has no class URL, course URL, or course name configured.");
+        return;
+      }
+      const req = {
+        name: val("sch_name") || "Class schedule",
+        schedule_type: val("sch_type"),
+        timezone: val("sch_timezone") || "Asia/Kolkata",
+        run_at: val("sch_run_at") || null,
+        daily_time: val("sch_daily_time") || null,
+        weekdays: getSelectedWeekdays(),
+        interval_minutes: Number(val("sch_interval") || 0) || null,
+        early_join_minutes: Number(val("sch_early_join") || 5),
+        payload
+      };
+      const data = await request("/schedules", "POST", req);
+      setResult(data);
+      await refreshSchedules();
+    }
+
+    async function createException(changeType) {
+      const scheduleId = Number(val("exc_schedule_id"));
+      if (!scheduleId) { setResult("Provide a Schedule ID."); return; }
+      const classDate = val("exc_date");
+      if (!classDate) { setResult("Provide a date (YYYY-MM-DD)."); return; }
+      const req = {
+        change_type: changeType,
+        original_local_date: classDate,
+        new_run_at: changeType === "move" ? (val("exc_run_at") || null) : null,
+        note: val("exc_note") || null,
+      };
+      const data = await request(`/schedules/${scheduleId}/exceptions`, "POST", req);
+      setResult(data);
+      await refreshExceptions();
+    }
+
+    async function handleScheduleAction(e) {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const id = btn.dataset.id;
+      if (!act || !id) return;
+      if (act === "toggle") {
+        await request(`/schedules/${id}`, "PATCH", { enabled: btn.dataset.enabled !== "true" });
+        await refreshSchedules();
+      } else if (act === "delete") {
+        await request(`/schedules/${id}`, "DELETE");
+        await refreshSchedules();
+      }
+    }
+
+    async function handleExceptionAction(e) {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const act = btn.dataset.excAct;
+      const id = btn.dataset.id;
+      if (!act || !id) return;
+      if (act === "toggle") {
+        await request(`/schedule-exceptions/${id}`, "PATCH", { active: btn.dataset.active !== "true" });
+        await refreshExceptions();
+      } else if (act === "delete") {
+        await request(`/schedule-exceptions/${id}`, "DELETE");
+        await refreshExceptions();
+      }
+    }
+
+    async function enableNotifications() {
+      if (typeof Notification === "undefined") { setResult("Browser notifications not supported."); return; }
+      const p = await Notification.requestPermission();
+      notifications = p === "granted";
+      setResult(`Notification permission: ${p}`);
+    }
+
+    /* ========== EVENT LISTENERS ========== */
+    el("btn_run").addEventListener("click", () => runJoin().catch(err => setResult(err.message)));
+    el("btn_check").addEventListener("click", () => runNetworkCheck().catch(err => setResult(err.message)));
+    el("btn_audio_devices").addEventListener("click", () => listAudioDevices().catch(err => setResult(err.message)));
+    el("btn_audio_test").addEventListener("click", () => testAudioSource().catch(err => setResult(err.message)));
+    el("btn_audio_calibrate").addEventListener("click", () => calibrateAudioSource().catch(err => setResult(err.message)));
+    el("btn_refresh").addEventListener("click", () => refreshRuns().catch(err => setResult(err.message)));
+    el("btn_notify").addEventListener("click", () => enableNotifications().catch(err => setResult(err.message)));
+    el("btn_schedule").addEventListener("click", () => createSchedule().catch(err => setResult(err.message)));
+    el("btn_schedules").addEventListener("click", () => refreshSchedules().catch(err => setResult(err.message)));
+    el("schedules_table").addEventListener("click", e => handleScheduleAction(e).catch(err => setResult(err.message)));
+    el("btn_exc_cancel").addEventListener("click", () => createException("cancel").catch(err => setResult(err.message)));
+    el("btn_exc_move").addEventListener("click", () => createException("move").catch(err => setResult(err.message)));
+    el("btn_exc_refresh").addEventListener("click", () => refreshExceptions().catch(err => setResult(err.message)));
+    el("exceptions_table").addEventListener("click", e => handleExceptionAction(e).catch(err => setResult(err.message)));
+
+    /* ========== INIT ========== */
+    loadCourses();
+    loadDefaults();
+    renderCourseGrid();
+
+    async function tick() {
+      await refreshHealth();
+      await refreshRuns();
+      await refreshSchedules();
+      await refreshExceptions();
+    }
+    tick().catch(err => setResult(err.message));
+    setInterval(() => tick().catch(() => {}), 10000);
+  </script>
+</body>
+</html>

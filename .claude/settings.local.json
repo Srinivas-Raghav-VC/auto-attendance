@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(test:*)",
+      "WebFetch(domain:www.sarvam.ai)",
+      "WebFetch(domain:sarvam.ai)"
+    ]
+  }
+}
